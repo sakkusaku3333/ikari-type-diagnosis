@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>怒りタイプ診断</title>
+
+<style>
+
+body {
+
+  font-family: sans-serif;
+
+  background: #f5f5f5;
+
+  color: #333;
+
+  margin: 0;
+
+  padding: 20px;
+
+}
+
+.container {
+
+  max-width: 600px;
+
+  margin: auto;
+
+  background: white;
+
+  padding: 24px;
+
+  border-radius: 16px;
+
+}
+
+h1 { text-align: center; color: #315d59; }
+
+.question {
+
+  border-bottom: 1px solid #ddd;
+
+  padding: 18px 0;
+
+}
+
+label {
+
+  display: block;
+
+  padding: 9px;
+
+  cursor: pointer;
+
+}
+
+button {
+
+  width: 100%;
+
+  padding: 15px;
+
+  margin-top: 20px;
+
+  border: 0;
+
+  border-radius: 10px;
+
+  background: #397d70;
+
+  color: white;
+
+  font-size: 17px;
+
+  cursor: pointer;
+
+}
+
+#result {
+
+  display: none;
+
+  background: #edf6f2;
+
+  padding: 20px;
+
+  margin-top: 20px;
+
+  border-radius: 12px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>怒りタイプ診断</h1>
+
+<p>12問の質問に答えて、あなたの怒りタイプを診断しましょう。</p>
+
+<p>それぞれ最も近いものを選んでください。</p>
+
+<form id="quiz"></form>
+
+<button onclick="diagnose()" type="button">診断結果を見る</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+"世の中には尊重すべき規律があり、人はそれに従うべきだ",
+
+"物事は納得いくまで突き詰めたいと思う",
+
+"自分がやっていることは正しいという自信がある",
+
+"人の気持ちを間違って理解していたことがよくある",
+
+"性善説よりも性悪説のほうが正しいと思う",
+
+"いいたいことははっきりと主張するべきだ",
+
+"たとえ小さな不正でも見逃すべきではないと思う",
+
+"好き嫌いがはっきりしているほうだ",
+
+"周りの人が自分のことを何といっているのか気になる",
+
+"自分で決めたルールを大事にしている",
+
+"人のいうことをそのまま素直に聞くのが苦手だ",
+
+"後先考えずに行動できるタイプだ"
+
+];
+
+const choices = [
+
+"全くそう思わない",
+
+"そう思わない",
+
+"どちらかというとそう思わない",
+
+"どちらかというとそう思う",
+
+"そう思う",
+
+"すごくそう思う"
+
+];
+
+const form = document.getElementById("quiz");
+
+questions.forEach((q, i) => {
+
+  let html = `<div class="question">
+
+  <strong>Q${i+1}. ${q}</strong>`;
+
+  choices.forEach((c, j) => {
+
+    html += `<label>
+
+    <input type="radio" name="q${i}" value="${j+1}">
+
+    ${j+1}. ${c}
+
+    </label>`;
+
+  });
+
+  html += "</div>";
+
+  form.innerHTML += html;
+
+});
+
+function diagnose() {
+
+  const answers = [];
+
+  for (let i = 0; i < 12; i++) {
+
+    const selected = document.querySelector(
+
+      `input[name="q${i}"]:checked`
+
+    );
+
+    if (!selected) {
+
+      alert(`Q${i+1}に回答してください`);
+
+      return;
+
+    }
+
+    answers.push(Number(selected.value));
+
+  }
+
+  const scores = [
+
+    answers[0] + answers[6],
+
+    answers[1] + answers[7],
+
+    answers[2] + answers[8],
+
+    answers[3] + answers[9],
+
+    answers[4] + answers[10],
+
+    answers[5] + answers[11]
+
+  ];
+
+  const max = Math.max(...scores);
+
+  const winners = scores
+
+    .map((score, i) => score === max ? i : -1)
+
+    .filter(i => i !== -1);
+
+  const result = document.getElementById("result");
+
+  result.style.display = "block";
+
+  result.innerHTML = `
+
+    <h2>あなたの診断結果</h2>
+
+    <p>最も高かった点数：${max}点</p>
+
+    <h3>${winners.map(i => "怒りタイプ" + (i+1)).join("・")}</h3>
+
+    <p>各タイプの得点</p>
+
+    ${scores.map((s,i) => `<p>タイプ${i+1}：${s}点</p>`).join("")}
+
+    <p>※同点の場合は該当するタイプをすべて表示します。</p>
+
+    <button onclick="location.reload()">もう一度診断する</button>
+
+  `;
+
+  result.scrollIntoView({behavior:"smooth"});
+
+}
+
+</script>
+
+</body>
+
+</html>
