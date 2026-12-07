@@ -4,267 +4,411 @@
 
 <head>
 
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>怒りタイプ診断</title>
+  <title>怒りタイプ診断</title>
 
-<style>
+  <style>
 
-body {
+    body {
 
-  font-family: sans-serif;
+      font-family: sans-serif;
 
-  background: #f5f5f5;
+      line-height: 1.8;
 
-  color: #333;
+      max-width: 760px;
 
-  margin: 0;
+      margin: 0 auto;
 
-  padding: 20px;
+      padding: 20px;
 
-}
+      background: #f7f7f7;
 
-.container {
+      color: #333;
 
-  max-width: 600px;
+    }
 
-  margin: auto;
+    h1 {
 
-  background: white;
+      text-align: center;
 
-  padding: 24px;
+      color: #444;
 
-  border-radius: 16px;
+    }
 
-}
+    .intro, .question, #result {
 
-h1 { text-align: center; color: #315d59; }
+      background: white;
 
-.question {
+      padding: 18px;
 
-  border-bottom: 1px solid #ddd;
+      margin: 18px 0;
 
-  padding: 18px 0;
+      border-radius: 12px;
 
-}
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 
-label {
+    }
 
-  display: block;
+    .question h3 {
 
-  padding: 9px;
+      margin-top: 0;
 
-  cursor: pointer;
+    }
 
-}
+    label {
 
-button {
+      display: block;
 
-  width: 100%;
+      padding: 6px 0;
 
-  padding: 15px;
+      cursor: pointer;
 
-  margin-top: 20px;
+    }
 
-  border: 0;
+    button {
 
-  border-radius: 10px;
+      display: block;
 
-  background: #397d70;
+      width: 100%;
 
-  color: white;
+      padding: 14px;
 
-  font-size: 17px;
+      margin: 24px 0;
 
-  cursor: pointer;
+      border: none;
 
-}
+      border-radius: 8px;
 
-#result {
+      background: #4d8b78;
 
-  display: none;
+      color: white;
 
-  background: #edf6f2;
+      font-size: 17px;
 
-  padding: 20px;
+      cursor: pointer;
 
-  margin-top: 20px;
+    }
 
-  border-radius: 12px;
+    button:hover {
 
-}
+      opacity: 0.85;
 
-</style>
+    }
+
+    #result {
+
+      display: none;
+
+    }
+
+    .type-result {
+
+      border: 1px solid #ccc;
+
+      border-radius: 10px;
+
+      padding: 15px;
+
+      margin: 18px 0;
+
+      background: #fff;
+
+    }
+
+    .type-result h3 {
+
+      color: #4d7568;
+
+    }
+
+    .score-list {
+
+      background: #f2f5f3;
+
+      padding: 12px 18px;
+
+      border-radius: 8px;
+
+    }
+
+  </style>
 
 </head>
 
 <body>
 
-<div class="container">
+  <h1>怒りタイプ診断</h1>
 
-<h1>怒りタイプ診断</h1>
+  <div class="intro">
 
-<p>12問の質問に答えて、あなたの怒りタイプを診断しましょう。</p>
+    <p><strong>自分がどのタイプかチェックして、アンガーマネジメントに役立ててください。</strong></p>
 
-<p>それぞれ最も近いものを選んでください。</p>
+    <p>12問の質問に答えて、あなたの怒りタイプを診断しましょう。</p>
 
-<form id="quiz"></form>
+    <p>それぞれ最も近いものを選んでください。</p>
 
-<button onclick="diagnose()" type="button">診断結果を見る</button>
+  </div>
 
-<div id="result"></div>
+  <div id="questions"></div>
 
-</div>
+  <button onclick="diagnose()">診断する</button>
 
-<script>
+  <div id="result"></div>
 
-const questions = [
+  <script>
 
-"世の中には尊重すべき規律があり、人はそれに従うべきだ",
+    const questions = [
 
-"物事は納得いくまで突き詰めたいと思う",
+      "世の中には尊重すべき規律があり、人はそれに従うべきだ",
 
-"自分がやっていることは正しいという自信がある",
+      "物事は納得いくまで突き詰めたいと思う",
 
-"人の気持ちを間違って理解していたことがよくある",
+      "自分がやっていることは正しいという自信がある",
 
-"性善説よりも性悪説のほうが正しいと思う",
+      "人の気持ちを間違って理解していたことがよくある",
 
-"いいたいことははっきりと主張するべきだ",
+      "性善説よりも性悪説のほうが正しいと思う",
 
-"たとえ小さな不正でも見逃すべきではないと思う",
+      "いいたいことははっきりと主張するべきだ",
 
-"好き嫌いがはっきりしているほうだ",
+      "たとえ小さな不正でも見逃すべきではないと思う",
 
-"周りの人が自分のことを何といっているのか気になる",
+      "好き嫌いがはっきりしているほうだ",
 
-"自分で決めたルールを大事にしている",
+      "周りの人が自分のことを何といっているのか気になる",
 
-"人のいうことをそのまま素直に聞くのが苦手だ",
+      "自分で決めたルールを大事にしている",
 
-"後先考えずに行動できるタイプだ"
+      "人のいうことをそのまま素直に聞くのが苦手だ",
 
-];
+      "後先考えずに行動できるタイプだ"
 
-const choices = [
+    ];
 
-"全くそう思わない",
+    const choices = [
 
-"そう思わない",
+      "全くそう思わない",
 
-"どちらかというとそう思わない",
+      "そう思わない",
 
-"どちらかというとそう思う",
+      "どちらかというとそう思わない",
 
-"そう思う",
+      "どちらかというとそう思う",
 
-"すごくそう思う"
+      "そう思う",
 
-];
+      "すごくそう思う"
 
-const form = document.getElementById("quiz");
+    ];
 
-questions.forEach((q, i) => {
+    const typeNames = [
 
-  let html = `<div class="question">
+      "熱血柴犬タイプ",
 
-  <strong>Q${i+1}. ${q}</strong>`;
+      "白黒パンダタイプ",
 
-  choices.forEach((c, j) => {
+      "俺様ライオンタイプ",
 
-    html += `<label>
+      "頑固ひつじタイプ",
 
-    <input type="radio" name="q${i}" value="${j+1}">
+      "慎重うさぎタイプ",
 
-    ${j+1}. ${c}
+      "自由ネコタイプ"
 
-    </label>`;
+    ];
 
-  });
+    const typeDetails = [
 
-  html += "</div>";
+      {
 
-  form.innerHTML += html;
+        feature: "正義感が強く、道徳心も兼ね備えているのが長所。ルールを破る人やマナーを守れない人を許せず、本来は不要な怒りをわざわざ担うタイプです。",
 
-});
+        advice: "不正や曲がったことに対して怒りを覚えるタイプですが、そもそも「今怒っていることは自分で変えられる、コントロール出来る範囲の問題なのか？」を考えるようにしてみましょう。自分が怒ってもどうしようもないことかどうかを見極めることから、まずはスタートしてみましょう！"
 
-function diagnose() {
+      },
 
-  const answers = [];
+      {
 
-  for (let i = 0; i < 12; i++) {
+        feature: "向上心が強く、物事をやり遂げるタイプ。完璧主義であるがゆえに納得いくまで突き詰めたくなり、他人にも完璧を求めがちです。「白黒つけてはっきりさせるべき」という考えの持ち主で、好き嫌いもはっきりしています。",
 
-    const selected = document.querySelector(
+        advice: "自分の理想を他人に振りかざしても、残念ながらみんながあなたと同じようにできるわけではありません。白か黒かだけが正解ではなく、グレーがあってもよいという意識を持って、価値観が違う人に対する視野を広げるように心がけてみましょう。"
 
-      `input[name="q${i}"]:checked`
+      },
 
-    );
+      {
 
-    if (!selected) {
+        feature: "親分肌のリーダー的存在。自分に自信がある分、自尊心も強いタイプです。思い描いた通りに物事が進まない時や、自分を尊重してもらえていないと感じた時に怒りを感じます。",
 
-      alert(`Q${i+1}に回答してください`);
+        advice: "他人に必要以上の欲求を押しつけがちで、尊重されていない、もっと評価されてもいいのにと怒るのも、大事にして欲しいという欲求から。でもその欲求が相手に伝わるとはかぎりません。ないがしろにされているのではなく、その場で最善の判断が採用されただけだと捉えましょう。"
 
-      return;
+      },
+
+      {
+
+        feature: "穏やかそうに見えて、確固たる強い信念を持っています。その信念が、時として頑固さにつながることも。普通はこうでしょう、こうあるべきなど、自分が常識だと思っていることを譲れず、思い込みを曲げられません。",
+
+        advice: "みんなこうなんじゃないの？と思いがち。でも自分が思うことが常識とは限りません。もしかしたら単なる思い込みかも…。自分なりのルールに反した物事に出会うとストレスの原因になるのなら、そのルールを緩めることで、怒りを軽減させられるはずです。違う意見にも耳を貸す努力を。"
+
+      },
+
+      {
+
+        feature: "じっくり考えて冷静に物事を進められるタイプ。行動するよりも考える時間の方が長く、慎重なあまり一歩がなかなか踏み出せずにいらだつことがあります。過去のネガティブな経験を引きずって悪いレッテルを貼りがちな一面も。",
+
+        advice: "ネガティブな過去ばかりを思い浮かべて、きっとダメなはず、どうせうまくいかないと石橋をたたいて壊しがち。もっと、うまくいったときのことに目を向けてみましょう。他人を頼ることが苦手でストレスを溜め込むこともあるので、時には人を頼りにしてみると、距離が縮まってラクになれるはず。"
+
+      },
+
+      {
+
+        feature: "好奇心旺盛で、自分の思いや主張を素直に表現するタイプ。空気を読むのが苦手で、後先考えない言動でトラブルになることがあります。共感性が低く、自由に行動できないときや主張が通らないときに、イライラしがちです。",
+
+        advice: "相手の気持ちに配慮したり共感したりすることも、時には大切。いったん相手の意見に従うことを身につけましょう。勢いで行動することも多いので注意。一呼吸おいてから言葉を発したり、他人の主張を聞き入れたりすることも大事です。"
+
+      }
+
+    ];
+
+    // 質問を画面に表示
+
+    const questionArea = document.getElementById("questions");
+
+    questions.forEach((question, i) => {
+
+      const div = document.createElement("div");
+
+      div.className = "question";
+
+      let html = `<h3>Q${i + 1}. ${question}</h3>`;
+
+      choices.forEach((choice, j) => {
+
+        html += `
+
+          <label>
+
+            <input type="radio" name="q${i}" value="${j + 1}">
+
+            ${choice}
+
+          </label>
+
+        `;
+
+      });
+
+      div.innerHTML = html;
+
+      questionArea.appendChild(div);
+
+    });
+
+    // 診断処理
+
+    function diagnose() {
+
+      const answers = [];
+
+      for (let i = 0; i < 12; i++) {
+
+        const selected = document.querySelector(
+
+          `input[name="q${i}"]:checked`
+
+        );
+
+        if (!selected) {
+
+          alert(`Q${i + 1}に回答してください`);
+
+          return;
+
+        }
+
+        answers.push(Number(selected.value));
+
+      }
+
+      // 2問ずつ合計して6タイプの得点を計算
+
+      const scores = [
+
+        answers[0] + answers[6],
+
+        answers[1] + answers[7],
+
+        answers[2] + answers[8],
+
+        answers[3] + answers[9],
+
+        answers[4] + answers[10],
+
+        answers[5] + answers[11]
+
+      ];
+
+      const max = Math.max(...scores);
+
+      const winners = scores
+
+        .map((score, i) => score === max ? i : -1)
+
+        .filter(i => i !== -1);
+
+      const result = document.getElementById("result");
+
+      result.style.display = "block";
+
+      result.innerHTML = `
+
+        <h2>あなたの診断結果</h2>
+
+        <p>最も高かった点数：${max}点</p>
+
+        ${winners.map(i => `
+
+          <div class="type-result">
+
+            <h3>${typeNames[i]}</h3>
+
+            <h4>【特徴】</h4>
+
+            <p>${typeDetails[i].feature}</p>
+
+            <h4>【対処法】</h4>
+
+            <p>${typeDetails[i].advice}</p>
+
+          </div>
+
+        `).join("")}
+
+        <h3>各タイプの得点</h3>
+
+        <div class="score-list">
+
+          ${scores.map((s, i) => `
+
+            <p>${typeNames[i]}：${s}点</p>
+
+          `).join("")}
+
+        </div>
+
+        <p>※同点の場合は該当するタイプをすべて表示します。</p>
+
+        <button onclick="location.reload()">もう一度診断する</button>
+
+      `;
+
+      result.scrollIntoView({ behavior: "smooth" });
 
     }
 
-    answers.push(Number(selected.value));
-
-  }
-
-  const scores = [
-
-    answers[0] + answers[6],
-
-    answers[1] + answers[7],
-
-    answers[2] + answers[8],
-
-    answers[3] + answers[9],
-
-    answers[4] + answers[10],
-
-    answers[5] + answers[11]
-
-  ];
-
-  const max = Math.max(...scores);
-
-  const winners = scores
-
-    .map((score, i) => score === max ? i : -1)
-
-    .filter(i => i !== -1);
-
-  const result = document.getElementById("result");
-
-  result.style.display = "block";
-
-  result.innerHTML = `
-
-    <h2>あなたの診断結果</h2>
-
-    <p>最も高かった点数：${max}点</p>
-
-    <h3>${winners.map(i => "怒りタイプ" + (i+1)).join("・")}</h3>
-
-    <p>各タイプの得点</p>
-
-    ${scores.map((s,i) => `<p>タイプ${i+1}：${s}点</p>`).join("")}
-
-    <p>※同点の場合は該当するタイプをすべて表示します。</p>
-
-    <button onclick="location.reload()">もう一度診断する</button>
-
-  `;
-
-  result.scrollIntoView({behavior:"smooth"});
-
-}
-
-</script>
+  </script>
 
 </body>
 
