@@ -1,0 +1,1 @@
+# ikari-type-diagnosis
